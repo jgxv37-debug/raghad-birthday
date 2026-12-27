@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday Raghad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --night: #10182f;
+        --deep: #17294a;
+        --gold: #dfc77b;
+        --cream: #fffaf0;
+        --soft-gold: #f2df9d;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        overflow-x: hidden;
+        color: var(--cream);
+        font-family: "Tajawal", sans-serif;
+        background:
+          radial-gradient(circle at 18% 20%, rgba(223, 199, 123, .12), transparent 24rem),
+          radial-gradient(circle at 82% 78%, rgba(119, 149, 202, .14), transparent 26rem),
+          linear-gradient(145deg, #0b1225, #152542 58%, #10182f);
+      }
+
+      .stars {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .star {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 10px rgba(223, 199, 123, .8);
+        opacity: .6;
+        animation: twinkle 3s ease-in-out infinite alternate;
+      }
+
+      @keyframes twinkle {
+        to { opacity: .15; transform: scale(.7); }
+      }
+
+      main,
+      .page-two {
+        width: min(720px, calc(100% - 28px));
+        margin: 28px auto;
+        padding: 38px 24px 30px;
+        text-align: center;
+        border: 1px solid rgba(223, 199, 123, .24);
+        border-radius: 28px;
+        background: rgba(10, 17, 36, .62);
+        box-shadow: 0 24px 70px rgba(2, 8, 24, .38);
+        backdrop-filter: blur(14px);
+      }
+
+      .page-two {
+        display: none;
+        min-height: 520px;
+        place-items: center;
+      }
+
+      body.show-poems main { display: none; }
+      body.show-poems .page-two { display: grid; }
+
+      .intro-copy {
+        font-family: "Aref Ruqaa", serif;
+      }
+
+      .english-intro {
+        direction: ltr;
+        font-family: "Tajawal", sans-serif;
+      }
+
+      .skip-button {
+        margin-top: 28px;
+        min-height: 48px;
+        padding: 10px 24px;
+        border: 1px solid rgba(223, 199, 123, .5);
+        border-radius: 999px;
+        color: var(--cream);
+        background: rgba(223, 199, 123, .1);
+        font-family: "Tajawal", sans-serif;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .skip-button:hover {
+        background: var(--gold);
+        color: var(--night);
+      }
+
+      .heart {
+        position: relative;
+        width: 42px;
+        height: 42px;
+        margin: 4px auto 34px;
+        transform: rotate(-45deg);
+        background: #d7b66b;
+        box-shadow: 0 8px 28px rgba(223, 199, 123, .18);
+      }
+
+      .heart::before,
+      .heart::after {
+        content: "";
+        position: absolute;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: inherit;
+      }
+
+      .heart::before { top: -21px; left: 0; }
+      .heart::after { top: 0; left: 21px; }
+
+      h1 {
+        margin: 0;
+        font-family: "Aref Ruqaa", serif;
+        font-size: clamp(34px, 7vw, 54px);
+        line-height: 1.25;
+        color: var(--gold);
+      }
+
+      h1 span {
+        display: block;
+        margin-top: 8px;
+        color: var(--cream);
+        font-size: .62em;
+      }
+
+      .love {
+        margin: 18px 0 30px;
+        color: var(--soft-gold);
+        font-size: clamp(18px, 4vw, 24px);
+      }
+
+      .lyrics {
+        min-height: 118px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 24px;
+        padding: 18px 8px;
+        border-top: 1px solid rgba(223, 199, 123, .16);
+        border-bottom: 1px solid rgba(223, 199, 123, .16);
+      }
+
+      #lyric {
+        margin: 0;
+        font-family: "Aref Ruqaa", serif;
+        font-size: clamp(32px, 7vw, 52px);
+        line-height: 1.7;
+      }
+
+      .lyric-source {
+        display: block;
+        margin-top: 12px;
+        color: var(--soft-gold);
+        font-family: "Tajawal", sans-serif;
+        font-size: 14px;
+        direction: rtl;
+      }
+
+      .song-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 10px 22px;
+        border: 1px solid rgba(223, 199, 123, .42);
+        border-radius: 999px;
+        color: var(--cream);
+        background: rgba(223, 199, 123, .1);
+        text-decoration: none;
+        transition: .25s ease;
+      }
+
+      .song-link:hover {
+        background: var(--gold);
+        color: var(--night);
+        transform: translateY(-2px);
+      }
+
+      .play {
+        display: inline-grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 50%;
+        background: currentColor;
+        color: var(--gold);
+        font-size: 11px;
+      }
+
+      .song-link:hover .play { color: var(--cream); }
+
+      .player-shell {
+        max-width: 620px;
+        aspect-ratio: 16 / 9;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 7px solid rgba(255, 250, 240, .1);
+        border-radius: 18px;
+        background: #080d1d;
+        box-shadow: 0 18px 45px rgba(2, 8, 24, .32);
+      }
+
+      .player-shell iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      @media (max-width: 520px) {
+        main { padding-inline: 18px; }
+        .heart { width: 34px; height: 34px; }
+        .heart::before, .heart::after { width: 34px; height: 34px; }
+        .heart::before { top: -17px; }
+        .heart::after { left: 17px; }
+        .lyrics { min-height: 100px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stars" id="stars" aria-hidden="true"></div>
+
+    <main>
+      <div class="heart" aria-hidden="true"></div>
+
+      <h1 class="intro-copy english-intro">
+        Happy Birthday, my love Raghad ❤️
+      </h1>
+
+      <p class="love english-intro">
+        I hope your year is as beautiful as your heart, my love.<br />
+        I love you endlessly, my love.
+      </p>
+
+      <button class="skip-button english-intro" id="skipButton" type="button">Skip ›</button>
+    </main>
+
+    <section class="page-two" id="pageTwo" aria-label="قصائد الأغاني">
+      <div>
+        <section class="lyrics" aria-label="أبيات الحب">
+          <p id="lyric">
+            ياللي ما حبيت عمري إلا منك
+            <span class="lyric-source" id="lyricSource">من أغنية «ياللي ما حبيت عمري إلا منك»</span>
+          </p>
+        </section>
+
+        <div class="player-shell">
+          <iframe
+            title="اغنية ياللي ما حبيت عمري الا منك"
+            src="https://www.youtube-nocookie.com/embed/q0bU9j0DoMs"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const stars = document.getElementById("stars");
+      for (let i = 0; i < 28; i++) {
+        const star = document.createElement("span");
+        star.className = "star";
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.animationDelay = `${Math.random() * 3}s`;
+        stars.appendChild(star);
+      }
+
+      const verses = [
+        {
+          text: "ياللي ما حبيت عمري إلا منك",
+          source: "من أغنية «ياللي ما حبيت عمري إلا منك»"
+        },
+        {
+          text: "أحبك من زمان، لو كان الحب غرام",
+          source: "من أغنية حب متنوعة"
+        },
+        {
+          text: "عيونك حكاية عمرٍ من عيوني",
+          source: "من أغاني الحب العربية"
+        },
+        {
+          text: "أنت أجمل قصةٍ عشقتها حياتي",
+          source: "من أغاني الحب"
+        },
+        {
+          text: "وإذا قربت منك، الدنيا تصير أغلى",
+          source: "من أغاني الحب الرومانسية"
+        }
+      ];
+
+      const lyric = document.getElementById("lyric");
+      const lyricSource = document.getElementById("lyricSource");
+      const savedIndex = Number(localStorage.getItem("raghadVerseIndex") || 0);
+      const index = savedIndex % verses.length;
+      lyric.firstChild.textContent = verses[index].text;
+      lyricSource.textContent = verses[index].source;
+
+      document.getElementById("skipButton").addEventListener("click", () => {
+        document.body.classList.add("show-poems");
+        localStorage.setItem("raghadVerseIndex", String((index + 1) % verses.length));
+      });
+    </script>
+  </body>
+</html>
