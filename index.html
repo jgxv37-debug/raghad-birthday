@@ -7,6 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#10182f" />
+    <meta name="push-server" content="" />
     <style>
       :root {
         --night: #10182f;
@@ -101,6 +104,31 @@
       .skip-button:hover {
         background: var(--gold);
         color: var(--night);
+      }
+
+      .notification-button {
+        display: block;
+        margin: 18px auto 0;
+        min-height: 46px;
+        padding: 9px 20px;
+        border: 1px solid rgba(223, 199, 123, .5);
+        border-radius: 999px;
+        color: var(--cream);
+        background: transparent;
+        font-family: "Tajawal", sans-serif;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .notification-button:hover {
+        background: rgba(223, 199, 123, .12);
+      }
+
+      .notification-status {
+        min-height: 22px;
+        margin: 8px 0 0;
+        color: var(--soft-gold);
+        font-size: 14px;
       }
 
       .heart {
@@ -250,6 +278,10 @@
       </p>
 
       <button class="skip-button english-intro" id="skipButton" type="button">Skip ›</button>
+      <button class="notification-button" id="notificationButton" type="button">
+        تفعيل رسائل الحب كل 6 ساعات
+      </button>
+      <p class="notification-status" id="notificationStatus" aria-live="polite"></p>
     </main>
 
     <section class="page-two" id="pageTwo" aria-label="قصائد الأغاني">
@@ -317,6 +349,135 @@
         document.body.classList.add("show-poems");
         localStorage.setItem("raghadVerseIndex", String((index + 1) % verses.length));
       });
+
+      const loveMessages = [
+        "احبك رغد",
+        "يا ليثَ الحبّ عُدتَ بقلبي نحوك",
+        "قلبي إليك تميل عيني، وإليك روحِي",
+        "أنت أجمل قصةٍ عشقتها حياتي",
+        "عيونك حكاية عمرٍ من عيوني",
+        "إذا قربت منك، الدنيا تصير أغلى"
+      ];
+      const notificationInterval = 6 * 60 * 60 * 1000;
+      const vapidPublicKey = "BPvxN1lUh54tzxUZKgWRqqphsGWw4OGOt_9L_1g5wfYDMsYQE_SRnTKUW53PsddgSofYh7JVFfPOg1dy0vh0SFg";
+      const notificationButton = document.getElementById("notificationButton");
+      const notificationStatus = document.getElementById("notificationStatus");
+
+      function urlBase64ToUint8Array(base64String) {
+        const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+        const rawData = window.atob(base64);
+        return Uint8Array.from([...rawData].map((character) => character.charCodeAt(0)));
+      }
+
+      async function subscribeToPushServer(registration) {
+        const pushServer = document.querySelector('meta[name="push-server"]')?.content.trim();
+        if (!pushServer) return false;
+
+        const existingSubscription = await registration.pushManager.getSubscription();
+        const subscription = existingSubscription || await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+        });
+
+        const response = await fetch(`${pushServer.replace(/\/$/, "")}/subscribe`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(subscription)
+        });
+
+        if (!response.ok) throw new Error(`Push subscription failed: ${response.status}`);
+        return true;
+      }
+
+      function nextLoveMessage() {
+        const lastIndex = Number(localStorage.getItem("raghadNotificationIndex") || 0);
+        const nextIndex = (lastIndex + 1) % loveMessages.length;
+        localStorage.setItem("raghadNotificationIndex", String(nextIndex));
+        return loveMessages[nextIndex];
+      }
+
+      async function showLoveNotification() {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        const body = nextLoveMessage();
+        const registration = await navigator.serviceWorker.ready;
+        await registration.showNotification("إلى رغد 🤍", {
+          body,
+          icon: "./heart-icon.svg",
+          badge: "./heart-icon.svg",
+          tag: "raghad-love",
+          data: { url: "./" }
+        });
+        localStorage.setItem("raghadLastNotification", String(Date.now()));
+      }
+
+      function scheduleLoveNotifications() {
+        const last = Number(localStorage.getItem("raghadLastNotification") || 0);
+        const elapsed = last ? Date.now() - last : notificationInterval;
+        const remaining = elapsed >= notificationInterval
+          ? notificationInterval
+          : notificationInterval - elapsed;
+
+        window.setTimeout(async function sendNext() {
+          await showLoveNotification();
+          window.setInterval(showLoveNotification, notificationInterval);
+        }, remaining);
+      }
+
+      async function enableLoveNotifications() {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+          notificationStatus.textContent = "متصفحك لا يدعم الإشعارات هنا";
+          return;
+        }
+
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          notificationStatus.textContent = "يرجى السماح بالإشعارات لتفعيلها";
+          return;
+        }
+
+        await navigator.serviceWorker.ready;
+        const registration = await navigator.serviceWorker.ready;
+        try {
+          const subscribed = await subscribeToPushServer(registration);
+          if (!subscribed) {
+            notificationStatus.textContent = "الإشعارات المحلية مفعلة؛ يحتاج ربط خادم الدفع";
+          }
+        } catch (error) {
+          notificationStatus.textContent = "تم تفعيل الإشعارات المحلية؛ فشل ربط خادم الدفع";
+        }
+        if ("periodicSync" in navigator.serviceWorker) {
+          try {
+            await navigator.serviceWorker.periodicSync.register("raghad-love-periodic", {
+              minInterval: notificationInterval
+            });
+          } catch (error) {
+            // Fallback timers continue while the page is open.
+          }
+        }
+
+        localStorage.setItem("raghadNotificationsEnabled", "true");
+        notificationButton.textContent = "الإشعارات مفعلة كل 6 ساعات";
+        notificationStatus.textContent = "تم تفعيل الإشعارات";
+        scheduleLoveNotifications();
+      }
+
+      notificationButton.addEventListener("click", enableLoveNotifications);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js");
+        });
+      }
+
+      if (localStorage.getItem("raghadNotificationsEnabled") === "true") {
+        notificationButton.textContent = "الإشعارات مفعلة كل 6 ساعات";
+        if ("Notification" in window && Notification.permission === "granted") {
+          scheduleLoveNotifications();
+        } else {
+          notificationStatus.textContent = "يرجى السماح بالإشعارات مرة أخرى";
+        }
+      }
     </script>
   </body>
 </html>
