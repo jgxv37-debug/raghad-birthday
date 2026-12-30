@@ -5,7 +5,6 @@ const APP_FILES = [
   "./manifest.webmanifest",
   "./heart-icon.svg"
 ];
-let periodicMessageIndex = 0;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)));
@@ -39,30 +38,6 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-self.addEventListener("periodicsync", (event) => {
-  if (event.tag !== "raghad-love-periodic") return;
-
-  event.waitUntil((async () => {
-    const messages = [
-      "احبك رغد",
-      "قلبي إليك تميل عيني، وإليك روحِي",
-      "أنت أجمل قصةٍ عشقتها حياتي",
-      "عيونك حكاية عمرٍ من عيوني",
-      "إذا قربت منك، الدنيا تصير أغلى"
-    ];
-    const body = messages[periodicMessageIndex % messages.length];
-    periodicMessageIndex = (periodicMessageIndex + 1) % messages.length;
-
-    await self.registration.showNotification("إلى رغد 🤍", {
-      body,
-      icon: "./heart-icon.svg",
-      badge: "./heart-icon.svg",
-      tag: "raghad-love",
-      data: { url: "./" }
-    });
-  })());
-});
-
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
@@ -77,8 +52,8 @@ self.addEventListener("notificationclick", (event) => {
 
 self.addEventListener("push", (event) => {
   let payload = {
-    title: "إلى رغد 🤍",
-    body: "احبك رغد"
+    title: "رسالة حب من HM 🤍",
+    body: "أحبكِ يا رغدُ حبًّا لا يغيّره الزمان"
   };
 
   if (event.data) {
@@ -90,8 +65,8 @@ self.addEventListener("push", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || "إلى رغد 🤍", {
-      body: payload.body || "احبك رغد",
+    self.registration.showNotification(payload.title || "رسالة حب من HM 🤍", {
+      body: payload.body || "أحبكِ يا رغدُ حبًّا لا يغيّره الزمان",
       icon: "./heart-icon.svg",
       badge: "./heart-icon.svg",
       tag: payload.tag || "raghad-love",

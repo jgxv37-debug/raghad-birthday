@@ -350,16 +350,7 @@
         localStorage.setItem("raghadVerseIndex", String((index + 1) % verses.length));
       });
 
-      const loveMessages = [
-        "احبك رغد",
-        "يا ليثَ الحبّ عُدتَ بقلبي نحوك",
-        "قلبي إليك تميل عيني، وإليك روحِي",
-        "أنت أجمل قصةٍ عشقتها حياتي",
-        "عيونك حكاية عمرٍ من عيوني",
-        "إذا قربت منك، الدنيا تصير أغلى"
-      ];
-      const notificationInterval = 6 * 60 * 60 * 1000;
-      const vapidPublicKey = "BPvxN1lUh54tzxUZKgWRqqphsGWw4OGOt_9L_1g5wfYDMsYQE_SRnTKUW53PsddgSofYh7JVFfPOg1dy0vh0SFg";
+      const vapidPublicKey = "BOdvApD4jR_dWIZJDzN9sPmWKqmDsi3GYTMrX5-S6X3REWdqhXxw0e3j6KlzCZfoeLpJmcLuuY7AycD6Y7FXS1s";
       const notificationButton = document.getElementById("notificationButton");
       const notificationStatus = document.getElementById("notificationStatus");
 
@@ -390,40 +381,6 @@
         return true;
       }
 
-      function nextLoveMessage() {
-        const lastIndex = Number(localStorage.getItem("raghadNotificationIndex") || 0);
-        const nextIndex = (lastIndex + 1) % loveMessages.length;
-        localStorage.setItem("raghadNotificationIndex", String(nextIndex));
-        return loveMessages[nextIndex];
-      }
-
-      async function showLoveNotification() {
-        if (!("Notification" in window) || Notification.permission !== "granted") return;
-        const body = nextLoveMessage();
-        const registration = await navigator.serviceWorker.ready;
-        await registration.showNotification("إلى رغد 🤍", {
-          body,
-          icon: "./heart-icon.svg",
-          badge: "./heart-icon.svg",
-          tag: "raghad-love",
-          data: { url: "./" }
-        });
-        localStorage.setItem("raghadLastNotification", String(Date.now()));
-      }
-
-      function scheduleLoveNotifications() {
-        const last = Number(localStorage.getItem("raghadLastNotification") || 0);
-        const elapsed = last ? Date.now() - last : notificationInterval;
-        const remaining = elapsed >= notificationInterval
-          ? notificationInterval
-          : notificationInterval - elapsed;
-
-        window.setTimeout(async function sendNext() {
-          await showLoveNotification();
-          window.setInterval(showLoveNotification, notificationInterval);
-        }, remaining);
-      }
-
       async function enableLoveNotifications() {
         if (!("Notification" in window) || !("serviceWorker" in navigator)) {
           notificationStatus.textContent = "متصفحك لا يدعم الإشعارات هنا";
@@ -436,30 +393,22 @@
           return;
         }
 
-        await navigator.serviceWorker.ready;
         const registration = await navigator.serviceWorker.ready;
         try {
           const subscribed = await subscribeToPushServer(registration);
           if (!subscribed) {
-            notificationStatus.textContent = "الإشعارات المحلية مفعلة؛ يحتاج ربط خادم الدفع";
+            notificationStatus.textContent = "لم يُربط خادم الإشعارات بعد";
+            return;
           }
         } catch (error) {
-          notificationStatus.textContent = "تم تفعيل الإشعارات المحلية؛ فشل ربط خادم الدفع";
-        }
-        if ("periodicSync" in navigator.serviceWorker) {
-          try {
-            await navigator.serviceWorker.periodicSync.register("raghad-love-periodic", {
-              minInterval: notificationInterval
-            });
-          } catch (error) {
-            // Fallback timers continue while the page is open.
-          }
+          notificationStatus.textContent = "تعذر الاشتراك بخادم الإشعارات";
+          console.error("Push notification subscription failed.", error);
+          return;
         }
 
         localStorage.setItem("raghadNotificationsEnabled", "true");
-        notificationButton.textContent = "الإشعارات مفعلة كل 6 ساعات";
-        notificationStatus.textContent = "تم تفعيل الإشعارات";
-        scheduleLoveNotifications();
+        notificationButton.textContent = "تم تفعيل رسائل الحب";
+        notificationStatus.textContent = "ستصلك رسالة كل 6 ساعات حتى عند إغلاق الصفحة";
       }
 
       notificationButton.addEventListener("click", enableLoveNotifications);
@@ -471,12 +420,7 @@
       }
 
       if (localStorage.getItem("raghadNotificationsEnabled") === "true") {
-        notificationButton.textContent = "الإشعارات مفعلة كل 6 ساعات";
-        if ("Notification" in window && Notification.permission === "granted") {
-          scheduleLoveNotifications();
-        } else {
-          notificationStatus.textContent = "يرجى السماح بالإشعارات مرة أخرى";
-        }
+        notificationButton.textContent = "تم تفعيل رسائل الحب";
       }
     </script>
   </body>
